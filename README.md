@@ -6,7 +6,7 @@ The good parts of [Beam Bots](https://hex.pm/packages/bb), on [AtomVM](https://a
 - Get a supervision tree that matches the robot's body.
 - Arm and disarm it safely, with the ESP32 having the final say.
 
-**Status:** just started. Nothing works yet.
+**Status:** just started. Nothing works yet. See [PLAN.md](PLAN.md).
 
 ## Development
 

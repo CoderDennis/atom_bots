@@ -1,7 +1,7 @@
 # AtomBots
 
-A port of Beam Bots' good parts to AtomVM. The plan, decisions and spike results are in
-`../balance-bot/ATOMBOTS.md`. Read it before starting a step.
+A port of Beam Bots' good parts to AtomVM. The plan, decisions and spike results are in `PLAN.md`. Read it
+before starting a step. The first robot that uses this is in `../balance-bot`.
 
 ## Rules
 
