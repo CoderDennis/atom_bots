@@ -1,6 +1,7 @@
 # AtomBots
 
-The good parts of [Beam Bots](https://hex.pm/packages/bb), on [AtomVM](https://atomvm.org):
+[Beam Bots](https://hex.pm/packages/bb) on [AtomVM](https://atomvm.org). Everything that can run on the ESP32
+does, and the rest runs on your dev machine.
 
 - Describe the robot in Beam Bots' DSL, compiled on the laptop into plain data.
 - Get a supervision tree that matches the robot's body.

@@ -1,6 +1,6 @@
 defmodule AtomBots do
   @moduledoc """
-  The good parts of Beam Bots, on AtomVM: a robot DSL compiled on the laptop, a supervision
-  tree that matches the robot's body, and arm/disarm safety.
+  Beam Bots on AtomVM. Everything that can run on the ESP32 does, and the rest runs on the
+  dev machine.
   """
 end

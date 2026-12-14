@@ -4,8 +4,8 @@ The first robot is the balance bot. Its robot file, apps, wiring and bench resul
 see `../balance-bot/ATOMBOTS.md`.
 
 ## Status (14 Dec 2026)
-- **`../balance-bot/COMPONENTS.md` updated** (217dd02): the ESP32-only option now says "Ported subset (AtomBots)" instead
-  of "No Beam Bots on board".
+- **`../balance-bot/COMPONENTS.md` updated** (217dd02): the ESP32-only option
+  now lists Beam Bots as ported, instead of "No Beam Bots on board".
 - **Prerequisite done (11 Dec):** both AtomVM branches were rebased on `release-0.7` (92a63351) and tested,
   then the PRs were opened against `release-0.7`:
   - [atomvm/AtomVM#2509](https://github.com/atomvm/AtomVM/pull/2509), `esp32-pcnt` (293ae0f0).
@@ -20,15 +20,18 @@ see `../balance-bot/ATOMBOTS.md`.
   "Safety" and "Prior art".
 
 ## Context
-We're porting the good parts of Beam Bots (`bb` 0.31.2) to AtomVM, so the ESP32-only build gets them
-too. The parts being ported are:
+We're porting everything we can of Beam Bots (`bb` 0.31.2) to AtomVM, and running the rest on the dev
+machine. The port starts with:
 1. Describing the robot in a declarative DSL.
 2. A supervision tree generated from that description that matches the physical robot
    (robot → link → joint → sensors/actuators).
 3. BB's safety model: arm/disarm, and disarm callbacks that don't need the component's process.
 
-The goal is a small library that brings these to AtomVM, so the ESP32-only bot (phase 1 of the build
-plan) gets BB's structure without a Pi.
+Transmissions are also in milestone 1. Estimators, controllers, custom states and commands, and parameters
+follow in milestone 2, then pre-compiled kinematics. The dev machine compiles the DSL and runs the real BB
+as a twin, for what can't run on AtomVM or doesn't need to: the dashboard, MCP, Nx kinematics and URDF export.
+
+The goal is for the ESP32-only bot (phase 1 of the build plan) to get BB's structure without a Pi.
 
 ### What can and can't come over (checked against bb 0.31.2, spark 2.7.8 and our AtomVM fork)
 - **Spark (the DSL library):** all of its work runs at `mix compile` on the laptop. The output is plain
@@ -85,7 +88,7 @@ AtomBots.Supervisor (robot, one_for_one)
 - **Supervisor builders:** port `bb/lib/bb/{supervisor,topology_supervisor,link_supervisor,joint_supervisor}.ex`.
   Swap Elixir `Supervisor`/`Registry` for AtomVM's `:supervisor` and registered atoms
   (e.g. `:"balance_bot/body/left_wheel/motor"`).
-- **PubSub = `avm_pubsub`** (`~/Code/AtomVM/libs/eavmlib/src/avm_pubsub.erl`). Your subscriber-monitor
+- **PubSub = `avm_pubsub`** (`~/Code/AtomVM/libs/eavmlib/src/avm_pubsub.erl`). Our subscriber-monitor
   fix is merged upstream (PR #2450, on release-0.7). `AtomBots.PubSub` is a thin wrapper around it:
   - BB-style subtree subscribe `[:sensor, :body]` → subscribe to `[:sensor, :body]` and
     `[:sensor, :body, '#']`. Subscribing to `[]` (everything) → `['#']`. `'+'` comes free for one level.
@@ -118,7 +121,11 @@ AtomBots.Supervisor (robot, one_for_one)
     read. A reading is untrusted until its number has been seen advancing.
 - **Behaviours:** `AtomBots.Sensor`, `AtomBots.Actuator`, `AtomBots.Command`, `AtomBots.Controller` and
   `AtomBots.Estimator` (see "Other BB parts" for the milestone each one lands in).
-- **Laptop twin only (not ported):** collision, URDF, Motion/IK and command categories.
+- **Not yet ported (on the laptop twin for now):** check each one after milestone 2.
+  - Command categories (limits on which commands run at the same time): probably plain state machine logic.
+  - Motion/IK: BB's solver stays on the laptop. Closed-form IK for the ESP32 comes with pre-compiled kinematics.
+  - Collision checks: may port as plain math, but could be too slow on the ESP32.
+- **Laptop only:** URDF export, because it's a development tool.
 - **Logging:** `:logger` directly.
 - **Hot path (milestone 2):** components hand the loop direct hardware handles (PCNT unit, LEDC channel)
   at arm time. The loop publishes at a decimated rate. Milestone 1 only defines the interface.
@@ -234,7 +241,8 @@ wheel position/velocity plus lean/lean rate.
 - **Custom states and commands:**
   - States in the DSL (`:fallen`, `:standing`), with `allowed_states` and `next_state` on commands.
   - Commands take arguments, e.g. `drive speed: _, turn: _`.
-  - The Runtime gen_statem grows these states. Command categories with concurrency limits stay twin-only.
+  - The Runtime gen_statem grows these states. Command categories with concurrency limits
+    stay on the twin for now.
 - **Parameters in NVS:** gains and limits are declared in the DSL with bounds.
   - The ESP32 loads them from NVS at boot (`esp:nvs_*`; see atomvm_examples `EspNvs`), falling back to
     the `__robot__/0` defaults.
